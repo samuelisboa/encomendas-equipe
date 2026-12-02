@@ -80,6 +80,10 @@ public class PedidoService {
         return executar(id, p -> p.marcarMaterialDisponivel(materialId));
     }
 
+    public PedidoResponse registrarPagamento(Long id, PagamentoRequest request) {
+        return executar(id, p -> p.registrarPagamento(request.valor(), request.forma()));
+    }
+
     public PedidoResponse darCiencia(Long id) {
         return executar(id, PedidoEntity::darCienciaDaAlteracao);
     }
@@ -90,6 +94,10 @@ public class PedidoService {
 
     public PedidoResponse concluirProducao(Long id) {
         return executar(id, PedidoEntity::concluirProducao);
+    }
+
+    public PedidoResponse entregar(Long id) {
+        return executar(id, PedidoEntity::entregar);
     }
 
     public PedidoResponse cancelar(Long id) {

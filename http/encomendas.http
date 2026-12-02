@@ -1,0 +1,62 @@
+### Cliente
+POST http://localhost:8080/clientes
+Content-Type: application/json
+
+{"nome": "Ana Souza", "telefone": "83999990000"}
+
+### Novo pedido (ajuste a data para o futuro)
+POST http://localhost:8080/pedidos
+Content-Type: application/json
+
+{"clienteId": 1, "descricao": "Lembrancinhas de casamento", "personalizacao": "Iniciais A&B", "quantidade": 50, "dataEntrega": "2026-12-22", "valorTotal": 450.00}
+
+### Sinal
+POST http://localhost:8080/pedidos/1/pagamentos
+Content-Type: application/json
+
+{"valor": 150.00, "forma": "PIX"}
+
+### Confirmar
+PATCH http://localhost:8080/pedidos/1/confirmar
+
+### Material necessário
+POST http://localhost:8080/pedidos/1/materiais
+Content-Type: application/json
+
+{"nome": "Papel perolado", "quantidade": "50 folhas"}
+
+### O que comprar
+GET http://localhost:8080/compras-pendentes
+
+### Material chegou
+PATCH http://localhost:8080/pedidos/1/materiais/1/disponivel
+
+### Iniciar produção
+PATCH http://localhost:8080/pedidos/1/iniciar-producao
+
+### Cliente pediu mudança
+PUT http://localhost:8080/pedidos/1
+Content-Type: application/json
+
+{"personalizacao": "Iniciais A&B em dourado", "quantidade": 60, "dataEntrega": "2026-12-22", "valorTotal": 520.00}
+
+### Produção ciente
+PATCH http://localhost:8080/pedidos/1/ciencia-alteracao
+
+### Concluir
+PATCH http://localhost:8080/pedidos/1/concluir
+
+### Saldo
+POST http://localhost:8080/pedidos/1/pagamentos
+Content-Type: application/json
+
+{"valor": 370.00, "forma": "DINHEIRO"}
+
+### Entregar
+PATCH http://localhost:8080/pedidos/1/entregar
+
+### "Minha encomenda ficará pronta?"
+GET http://localhost:8080/pedidos/1
+
+### Agenda do dia
+GET http://localhost:8080/agenda?data=2026-12-22

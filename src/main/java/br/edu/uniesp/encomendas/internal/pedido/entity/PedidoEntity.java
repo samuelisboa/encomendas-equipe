@@ -42,6 +42,9 @@ public class PedidoEntity {
     private List<MaterialEntity> materiais = new ArrayList<>();
     @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id")
+    private List<PagamentoEntity> pagamentos = new ArrayList<>();
+    @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id")
     private List<HistoricoEntity> historico = new ArrayList<>();
 
     public PedidoEntity(ClienteEntity cliente, String descricao, String personalizacao, Integer quantidade,
@@ -56,8 +59,19 @@ public class PedidoEntity {
         registrar("Pedido orçado.");
     }
 
+    public BigDecimal totalPago() {
+        return pagamentos.stream().map(PagamentoEntity::getValor).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public BigDecimal saldo() {
+        return valorTotal.subtract(totalPago());
+    }
+
     public void alterar(String personalizacao, Integer quantidade, LocalDate dataEntrega, BigDecimal valorTotal) {
         exigirAberto();
+        if (valorTotal.compareTo(totalPago()) < 0) {
+            throw new RegraNegocioException("O valor total não pode ser menor que o valor já pago.");
+        }
         registrar("Alteração. Antes: " + this.quantidade + " un., entrega " + this.dataEntrega
                 + ", valor " + this.valorTotal + ", personalização: " + this.personalizacao);
         this.personalizacao = personalizacao;
@@ -93,8 +107,22 @@ public class PedidoEntity {
         registrar("Material disponível: " + material.getNome() + ".");
     }
 
+    public void registrarPagamento(BigDecimal valor, String forma) {
+        if (status == StatusPedido.CANCELADO) {
+            throw new RegraNegocioException("Pedido cancelado não recebe pagamento.");
+        }
+        if (valor.compareTo(saldo()) > 0) {
+            throw new RegraNegocioException("Pagamento maior que o saldo de " + saldo() + ".");
+        }
+        pagamentos.add(new PagamentoEntity(this, valor, forma));
+        registrar("Pagamento de " + valor + " (" + forma + ").");
+    }
+
     public void confirmar() {
         exigirStatus(StatusPedido.ORCADO);
+        if (totalPago().signum() <= 0) {
+            throw new RegraNegocioException("Registre o sinal antes de confirmar o pedido.");
+        }
         mudarStatus(StatusPedido.CONFIRMADO);
     }
 
@@ -111,6 +139,14 @@ public class PedidoEntity {
         }
         exigirMateriaisDisponiveis();
         mudarStatus(StatusPedido.PRONTO);
+    }
+
+    public void entregar() {
+        exigirStatus(StatusPedido.PRONTO);
+        if (saldo().signum() > 0) {
+            throw new RegraNegocioException("Há saldo de " + saldo() + " em aberto. Receba antes de entregar.");
+        }
+        mudarStatus(StatusPedido.ENTREGUE);
     }
 
     public void cancelar() {

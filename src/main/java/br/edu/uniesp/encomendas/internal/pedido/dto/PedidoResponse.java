@@ -10,7 +10,7 @@ import java.util.List;
 public record PedidoResponse(
         Long id, Long clienteId, String clienteNome, String descricao, String personalizacao,
         Integer quantidade, LocalDate dataEntrega, StatusPedido status, boolean alteracaoPendente,
-        BigDecimal valorTotal,
+        BigDecimal valorTotal, BigDecimal totalPago, BigDecimal saldo,
         List<Material> materiais, List<Evento> historico) {
 
     public record Material(Long id, String nome, String quantidade, boolean disponivel) {

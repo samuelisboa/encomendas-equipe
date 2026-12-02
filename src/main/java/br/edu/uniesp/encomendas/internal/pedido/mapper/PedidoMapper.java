@@ -18,13 +18,13 @@ public final class PedidoMapper {
 
     public static PedidoResumoResponse paraResumo(PedidoEntity p) {
         return new PedidoResumoResponse(p.getId(), p.getCliente().getNome(), p.getDescricao(),
-                p.getDataEntrega(), p.getStatus(), p.isAlteracaoPendente());
+                p.getDataEntrega(), p.getStatus(), p.saldo(), p.isAlteracaoPendente());
     }
 
     public static PedidoResponse paraResposta(PedidoEntity p) {
         return new PedidoResponse(p.getId(), p.getCliente().getId(), p.getCliente().getNome(),
                 p.getDescricao(), p.getPersonalizacao(), p.getQuantidade(), p.getDataEntrega(),
-                p.getStatus(), p.isAlteracaoPendente(), p.getValorTotal(),
+                p.getStatus(), p.isAlteracaoPendente(), p.getValorTotal(), p.totalPago(), p.saldo(),
                 p.getMateriais().stream()
                         .map(m -> new PedidoResponse.Material(m.getId(), m.getNome(), m.getQuantidade(), m.isDisponivel()))
                         .toList(),

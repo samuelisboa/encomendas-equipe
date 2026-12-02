@@ -53,6 +53,11 @@ public class PedidoController {
         return pedidoService.marcarMaterialDisponivel(id, materialId);
     }
 
+    @PostMapping("/pedidos/{id}/pagamentos")
+    public PedidoResponse pagar(@PathVariable Long id, @Valid @RequestBody PagamentoRequest request) {
+        return pedidoService.registrarPagamento(id, request);
+    }
+
     @PatchMapping("/pedidos/{id}/confirmar")
     public PedidoResponse confirmar(@PathVariable Long id) {
         return pedidoService.confirmar(id);
@@ -71,6 +76,11 @@ public class PedidoController {
     @PatchMapping("/pedidos/{id}/concluir")
     public PedidoResponse concluir(@PathVariable Long id) {
         return pedidoService.concluirProducao(id);
+    }
+
+    @PatchMapping("/pedidos/{id}/entregar")
+    public PedidoResponse entregar(@PathVariable Long id) {
+        return pedidoService.entregar(id);
     }
 
     @PatchMapping("/pedidos/{id}/cancelar")
